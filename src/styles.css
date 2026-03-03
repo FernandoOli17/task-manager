@@ -1039,6 +1039,244 @@ body {
   background: var(--text-muted);
 }
 
+/* ─── Drag & Drop ───────────────────────────────── */
+.drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  padding: 4px 2px;
+  user-select: none;
+  opacity: 0;
+  transition: opacity var(--transition);
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  margin-top: 2px;
+}
+
+.task-card:hover .drag-handle {
+  opacity: 0.6;
+}
+
+.drag-handle:hover {
+  opacity: 1 !important;
+  color: var(--primary);
+}
+
+.task-card.dragging {
+  opacity: 0.4;
+  transform: scale(0.97);
+  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.25);
+  border: 2px dashed var(--primary);
+  background: var(--primary-bg);
+}
+
+.task-card.dragging .drag-handle {
+  opacity: 1;
+  cursor: grabbing;
+}
+
+/* ─── Subtasks ──────────────────────────────────── */
+.subtask-section {
+  margin-top: 10px;
+}
+
+.subtask-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.subtask-progress-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.subtask-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), #34d399);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.subtask-count {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.subtask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 4px;
+  transition: background var(--transition);
+}
+
+.subtask-item:hover {
+  background: var(--bg-hover);
+}
+
+.subtask-item input[type="checkbox"] {
+  accent-color: var(--success);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.subtask-done {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* Subtask Form Styles */
+.subtask-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.subtask-input-row input {
+  flex: 1;
+}
+
+.form-subtask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.form-subtask-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--bg-input);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text);
+  border: 1px solid var(--border);
+  animation: fadeIn 0.2s ease;
+}
+
+.subtask-remove-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all var(--transition);
+  line-height: 1;
+}
+
+.subtask-remove-btn:hover {
+  background: #fef2f2;
+  color: var(--danger);
+}
+
+[data-theme='dark'] .subtask-remove-btn:hover {
+  background: #451a1a;
+}
+
+/* ─── Tags ──────────────────────────────────────── */
+.task-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tag-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+
+.tag-chip:hover {
+  transform: translateY(-1px);
+}
+
+.tag-chip-removable {
+  padding-right: 4px;
+}
+
+.tag-chip-removable button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 3px;
+  opacity: 0.6;
+  transition: opacity var(--transition);
+  line-height: 1;
+}
+
+.tag-chip-removable button:hover {
+  opacity: 1;
+}
+
+.tag-input-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  align-items: center;
+  min-height: 42px;
+  transition: border-color var(--transition);
+  cursor: text;
+}
+
+.tag-input-container:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.tag-text-input {
+  border: none !important;
+  background: transparent !important;
+  outline: none !important;
+  padding: 2px 4px !important;
+  font-size: 0.85rem !important;
+  color: var(--text) !important;
+  font-family: var(--font) !important;
+  min-width: 80px;
+  flex: 1;
+  box-shadow: none !important;
+}
+
+.tag-text-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
 /* ─── Responsive ────────────────────────────────── */
 @media (max-width: 900px) {
   .sidebar {
@@ -1102,6 +1340,10 @@ body {
 
   .task-card-actions {
     opacity: 1;
+  }
+
+  .drag-handle {
+    opacity: 0.5;
   }
 
   .form-row {

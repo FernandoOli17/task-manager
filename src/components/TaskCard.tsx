@@ -1,4 +1,4 @@
-import { Task, CATEGORY_CONFIG, PRIORITY_CONFIG } from '../types';
+import { Task, CATEGORY_CONFIG, PRIORITY_CONFIG, getTagColor } from '../types';
 import { formatDate, isToday, isOverdue } from '../utils';
 
 interface TaskCardProps {
@@ -6,20 +6,48 @@ interface TaskCardProps {
   onToggle: (id: string) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
+  onToggleSubtask: (taskId: string, subtaskId: string) => void;
+  onDragStart: (e: React.DragEvent, taskId: string) => void;
+  onDragOver: (e: React.DragEvent) => void;
+  onDrop: (e: React.DragEvent, taskId: string) => void;
+  onDragEnd: () => void;
+  isDragging?: boolean;
 }
 
-export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
+export function TaskCard({
+  task,
+  onToggle,
+  onEdit,
+  onDelete,
+  onToggleSubtask,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
+  isDragging,
+}: TaskCardProps) {
   const catCfg = CATEGORY_CONFIG[task.category];
   const priCfg = PRIORITY_CONFIG[task.priority];
   const overdue = !task.completed && isOverdue(task.date);
   const today = isToday(task.date);
 
+  const completedSubs = task.subtasks.filter(s => s.completed).length;
+  const totalSubs = task.subtasks.length;
+  const subProgress = totalSubs > 0 ? (completedSubs / totalSubs) * 100 : 0;
+
   return (
     <div
       className={`task-card ${task.completed ? 'completed' : ''} ${overdue ? 'overdue' : ''} ${
         today && !task.completed ? 'today' : ''
-      }`}
+      } ${isDragging ? 'dragging' : ''}`}
+      draggable
+      onDragStart={(e) => onDragStart(e, task.id)}
+      onDragOver={onDragOver}
+      onDrop={(e) => onDrop(e, task.id)}
+      onDragEnd={onDragEnd}
     >
+      <div className="drag-handle" title="Arrastar para reordenar">⠿</div>
+
       <div className="task-card-left">
         <button
           className={`check-btn ${task.completed ? 'checked' : ''}`}
@@ -42,6 +70,54 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
 
           {task.description && (
             <p className="task-description">{task.description}</p>
+          )}
+
+          {/* Tags */}
+          {task.tags.length > 0 && (
+            <div className="task-tags">
+              {task.tags.map(tag => (
+                <span
+                  key={tag}
+                  className="tag-chip"
+                  style={{
+                    background: getTagColor(tag) + '20',
+                    color: getTagColor(tag),
+                    borderColor: getTagColor(tag) + '40',
+                  }}
+                >
+                  🏷️ {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Subtasks */}
+          {totalSubs > 0 && (
+            <div className="subtask-section">
+              <div className="subtask-header">
+                <div className="subtask-progress-bar">
+                  <div
+                    className="subtask-progress-fill"
+                    style={{ width: `${subProgress}%` }}
+                  />
+                </div>
+                <span className="subtask-count">
+                  {completedSubs}/{totalSubs} subtarefas
+                </span>
+              </div>
+              <div className="subtask-list">
+                {task.subtasks.map(sub => (
+                  <label key={sub.id} className="subtask-item">
+                    <input
+                      type="checkbox"
+                      checked={sub.completed}
+                      onChange={() => onToggleSubtask(task.id, sub.id)}
+                    />
+                    <span className={sub.completed ? 'subtask-done' : ''}>{sub.text}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
           )}
 
           <div className="task-meta">

@@ -42,6 +42,8 @@ export default function App() {
     updateTask,
     deleteTask,
     toggleComplete,
+    toggleSubtask,
+    reorderTasks,
     getTasksForDate,
   } = useTasks();
 
@@ -96,6 +98,31 @@ export default function App() {
   const handleFormClose = useCallback(() => {
     setFormOpen(false);
     setEditTask(null);
+  }, []);
+
+  // Drag & Drop
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+
+  const handleDragStart = useCallback((_e: React.DragEvent, taskId: string) => {
+    setDraggedId(taskId);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    if (draggedId && draggedId !== targetId) {
+      reorderTasks(draggedId, targetId);
+      setSortBy('manual');
+      showToast('Tarefa reordenada!', 'info');
+    }
+    setDraggedId(null);
+  }, [draggedId, reorderTasks, setSortBy, showToast]);
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedId(null);
   }, []);
 
   const handleDateClick = useCallback((dateStr: string) => {
@@ -192,6 +219,7 @@ export default function App() {
                     <option value="priority">Prioridade</option>
                     <option value="title">Título</option>
                     <option value="created">Criação</option>
+                    <option value="manual">Manual ↕</option>
                   </select>
                 </div>
               </div>
@@ -205,6 +233,12 @@ export default function App() {
                       onToggle={handleToggle}
                       onEdit={handleEdit}
                       onDelete={(id) => setDeleteId(id)}
+                      onToggleSubtask={toggleSubtask}
+                      onDragStart={handleDragStart}
+                      onDragOver={handleDragOver}
+                      onDrop={handleDrop}
+                      onDragEnd={handleDragEnd}
+                      isDragging={draggedId === task.id}
                     />
                   ))}
                 </div>

@@ -6,7 +6,12 @@ const THEME_KEY = 'taskflow_theme';
 export function loadTasks(): Task[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    return JSON.parse(raw).map((t: Record<string, unknown>) => ({
+      ...t,
+      subtasks: Array.isArray((t as any).subtasks) ? (t as any).subtasks : [],
+      tags: Array.isArray((t as any).tags) ? (t as any).tags : [],
+    }));
   } catch {
     return [];
   }

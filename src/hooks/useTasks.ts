@@ -37,6 +37,28 @@ export function useTasks() {
     persist(tasks.map(t => (t.id === id ? { ...t, completed: !t.completed } : t)));
   }, [tasks, persist]);
 
+  const toggleSubtask = useCallback((taskId: string, subtaskId: string) => {
+    persist(tasks.map(t => {
+      if (t.id !== taskId) return t;
+      return {
+        ...t,
+        subtasks: t.subtasks.map(s =>
+          s.id === subtaskId ? { ...s, completed: !s.completed } : s
+        ),
+      };
+    }));
+  }, [tasks, persist]);
+
+  const reorderTasks = useCallback((draggedId: string, targetId: string) => {
+    const newTasks = [...tasks];
+    const draggedIdx = newTasks.findIndex(t => t.id === draggedId);
+    const targetIdx = newTasks.findIndex(t => t.id === targetId);
+    if (draggedIdx === -1 || targetIdx === -1) return;
+    const [dragged] = newTasks.splice(draggedIdx, 1);
+    newTasks.splice(targetIdx, 0, dragged);
+    persist(newTasks);
+  }, [tasks, persist]);
+
   // ─── Derived data ──────────────────────
   const counts = useMemo(() => {
     const all = tasks.filter(t => !t.completed).length;
@@ -96,6 +118,8 @@ export function useTasks() {
           return a.title.localeCompare(b.title, 'pt-BR');
         case 'created':
           return b.createdAt.localeCompare(a.createdAt);
+        case 'manual':
+          return 0;
         default:
           return 0;
       }
@@ -125,6 +149,8 @@ export function useTasks() {
     updateTask,
     deleteTask,
     toggleComplete,
+    toggleSubtask,
+    reorderTasks,
     getTasksForDate,
   };
 }

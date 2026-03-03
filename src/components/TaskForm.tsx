@@ -1,6 +1,6 @@
-import { useState, useEffect, FormEvent } from 'react';
-import { Task, Category } from '../types';
-import { todayStr } from '../utils';
+import { useState, useEffect, FormEvent, KeyboardEvent } from 'react';
+import { Task, Category, Subtask, getTagColor } from '../types';
+import { todayStr, generateId } from '../utils';
 
 interface TaskFormProps {
   isOpen: boolean;
@@ -18,6 +18,10 @@ export function TaskForm({ isOpen, onClose, onSave, onUpdate, editTask }: TaskFo
   const [priority, setPriority] = useState<Task['priority']>('media');
   const [category, setCategory] = useState<Category>('trabalho');
   const [repeat, setRepeat] = useState<Task['repeat']>('none');
+  const [subtasks, setSubtasks] = useState<Subtask[]>([]);
+  const [newSubtask, setNewSubtask] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState('');
 
   useEffect(() => {
     if (editTask) {
@@ -28,6 +32,8 @@ export function TaskForm({ isOpen, onClose, onSave, onUpdate, editTask }: TaskFo
       setPriority(editTask.priority);
       setCategory(editTask.category);
       setRepeat(editTask.repeat);
+      setSubtasks(editTask.subtasks || []);
+      setTags(editTask.tags || []);
     } else {
       resetForm();
     }
@@ -41,6 +47,10 @@ export function TaskForm({ isOpen, onClose, onSave, onUpdate, editTask }: TaskFo
     setPriority('media');
     setCategory('trabalho');
     setRepeat('none');
+    setSubtasks([]);
+    setNewSubtask('');
+    setTags([]);
+    setTagInput('');
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -48,12 +58,52 @@ export function TaskForm({ isOpen, onClose, onSave, onUpdate, editTask }: TaskFo
     if (!title.trim() || !date) return;
 
     if (editTask) {
-      onUpdate(editTask.id, { title, description, date, time, priority, category, repeat });
+      onUpdate(editTask.id, { title, description, date, time, priority, category, repeat, subtasks, tags });
     } else {
-      onSave({ title, description, date, time, priority, category, repeat });
+      onSave({ title, description, date, time, priority, category, repeat, subtasks, tags });
     }
     resetForm();
     onClose();
+  };
+
+  // ─── Subtask handlers ───────────────────
+  const addSubtask = () => {
+    if (!newSubtask.trim()) return;
+    setSubtasks(prev => [...prev, { id: generateId(), text: newSubtask.trim(), completed: false }]);
+    setNewSubtask('');
+  };
+
+  const removeSubtask = (id: string) => {
+    setSubtasks(prev => prev.filter(s => s.id !== id));
+  };
+
+  const handleSubtaskKey = (e: KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addSubtask();
+    }
+  };
+
+  // ─── Tag handlers ──────────────────────
+  const addTag = () => {
+    const tag = tagInput.trim().toLowerCase();
+    if (!tag || tags.includes(tag)) { setTagInput(''); return; }
+    setTags(prev => [...prev, tag]);
+    setTagInput('');
+  };
+
+  const removeTag = (tag: string) => {
+    setTags(prev => prev.filter(t => t !== tag));
+  };
+
+  const handleTagKey = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag();
+    }
+    if (e.key === 'Backspace' && !tagInput && tags.length > 0) {
+      setTags(prev => prev.slice(0, -1));
+    }
   };
 
   if (!isOpen) return null;
@@ -154,6 +204,69 @@ export function TaskForm({ isOpen, onClose, onSave, onUpdate, editTask }: TaskFo
               <option value="weekly">Semanalmente</option>
               <option value="monthly">Mensalmente</option>
             </select>
+          </div>
+
+          {/* Subtarefas */}
+          <div className="form-group">
+            <label>☑️ Subtarefas</label>
+            <div className="subtask-input-row">
+              <input
+                type="text"
+                value={newSubtask}
+                onChange={(e) => setNewSubtask(e.target.value)}
+                onKeyDown={handleSubtaskKey}
+                placeholder="Adicionar subtarefa..."
+              />
+              <button type="button" className="btn btn-small" onClick={addSubtask}>
+                ＋
+              </button>
+            </div>
+            {subtasks.length > 0 && (
+              <div className="form-subtask-list">
+                {subtasks.map(sub => (
+                  <div key={sub.id} className="form-subtask-item">
+                    <span>☐ {sub.text}</span>
+                    <button
+                      type="button"
+                      className="subtask-remove-btn"
+                      onClick={() => removeSubtask(sub.id)}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Tags */}
+          <div className="form-group">
+            <label>🏷️ Tags</label>
+            <div className="tag-input-container">
+              {tags.map(tag => (
+                <span
+                  key={tag}
+                  className="tag-chip tag-chip-removable"
+                  style={{
+                    background: getTagColor(tag) + '20',
+                    color: getTagColor(tag),
+                    borderColor: getTagColor(tag) + '40',
+                  }}
+                >
+                  {tag}
+                  <button type="button" onClick={() => removeTag(tag)}>✕</button>
+                </span>
+              ))}
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagKey}
+                onBlur={addTag}
+                placeholder={tags.length === 0 ? "Digitar e pressionar Enter..." : ""}
+                className="tag-text-input"
+              />
+            </div>
           </div>
 
           <div className="form-actions">

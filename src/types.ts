@@ -1,3 +1,9 @@
+export interface Subtask {
+  id: string;
+  text: string;
+  completed: boolean;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -9,13 +15,15 @@ export interface Task {
   completed: boolean;
   repeat: 'none' | 'daily' | 'weekly' | 'monthly';
   createdAt: string;  // ISO date-time
+  subtasks: Subtask[];
+  tags: string[];
 }
 
 export type Category = 'trabalho' | 'pessoal' | 'estudos' | 'saude' | 'outros';
 
 export type FilterType = 'all' | 'today' | 'week' | 'overdue' | 'completed';
 
-export type SortType = 'date' | 'priority' | 'title' | 'created';
+export type SortType = 'date' | 'priority' | 'title' | 'created' | 'manual';
 
 export type ViewType = 'list' | 'calendar';
 
@@ -32,3 +40,16 @@ export const PRIORITY_CONFIG: Record<Task['priority'], { label: string; emoji: s
   media:  { label: 'Média', emoji: '🟡', color: '#f59e0b' },
   alta:   { label: 'Alta',  emoji: '🔴', color: '#ef4444' },
 };
+
+export const TAG_COLORS = [
+  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+  '#ec4899', '#06b6d4', '#f97316', '#14b8a6', '#6366f1',
+];
+
+export function getTagColor(tag: string): string {
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) {
+    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length];
+}
